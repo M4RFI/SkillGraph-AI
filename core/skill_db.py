@@ -1,5 +1,5 @@
 """
-skill_db.py - Basis pengetahuan skill (knowledge base). [Tahap 1 - branch keisya-algorithms]
+skill_db.py - Basis pengetahuan skill (knowledge base).
 
 Berisi:
   * SKILL_DB : dictionary (hash table) nama skill -> metadata (kategori, estimasi minggu,
@@ -24,7 +24,7 @@ _RAW = {
     "Design Patterns":  ("Fondasi CS", 2, ["OOP"], ["design patterns", "design pattern"]),
     "Testing":          ("Tools", 2, [], ["unit testing", "testing", "pytest", "junit", "jest", "tdd", "qa automation"]),
     # --- Bahasa pemrograman ---
-    "Python":           ("Bahasa Pemrograman", 3, [], ["python", "python3", "py"]),
+    "Python":           ("Bahasa Pemrograman", 3, [], ["python", "python3"]),
     "JavaScript":       ("Bahasa Pemrograman", 3, [], ["javascript", "js", "ecmascript", "es6"]),
     "TypeScript":       ("Bahasa Pemrograman", 2, ["JavaScript"], ["typescript"]),
     "Java":             ("Bahasa Pemrograman", 4, ["OOP"], ["java"]),
@@ -89,17 +89,8 @@ _RAW = {
     "Cybersecurity":    ("Keamanan", 3, ["Linux"], ["security", "cybersecurity", "owasp", "penetration testing"]),
 }
 
-# Penyeragaman kategori ke 8 kelompok yang dipakai UI & treemap
-CATEGORY_MAP = {
-    "Bahasa Pemrograman": "Bahasa", "Database": "Database", "AI/ML": "AI/ML",
-    "DevOps": "DevOps & Cloud", "Cloud": "DevOps & Cloud", "Keamanan": "DevOps & Cloud",
-    "Frontend": "Web/Backend", "Backend": "Web/Backend", "Framework Backend": "Web/Backend", "Mobile": "Web/Backend",
-    "Data Engineering": "Data Engineering", "Analitik Data": "Analitik Data", "Data Science": "Analitik Data",
-    "Fondasi CS": "Fundamental", "Tools": "Fundamental", "Soft/Process": "Fundamental",
-}
-
 SKILL_DB: dict[str, dict] = {
-    name: {"category": CATEGORY_MAP[cat], "weeks": wk, "prereqs": list(pre), "aliases": list(al)}
+    name: {"category": cat, "weeks": wk, "prereqs": list(pre), "aliases": list(al)}
     for name, (cat, wk, pre, al) in _RAW.items()
 }
 
@@ -121,9 +112,6 @@ ROLES: dict[str, dict] = {
     "Data Engineer": {
         "keywords": ["data engineer", "etl", "data platform", "analytics engineer"],
         "core": ["Python", "SQL", "ETL", "Apache Spark", "Airflow", "Data Warehouse", "Docker", "Cloud Computing"]},
-    "Machine Learning Engineer": {
-        "keywords": ["machine learning engineer", "ml engineer", "mlops", "machine learning"],
-        "core": ["Python", "Machine Learning", "Deep Learning", "PyTorch", "TensorFlow", "MLOps", "Docker", "Git"]},
     "AI Engineer": {
         "keywords": ["ai engineer", "machine learning engineer", "ml engineer", "llm", "generative ai",
                      "artificial intelligence", "applied scientist", "ai/ml", "nlp"],
@@ -151,18 +139,3 @@ def validate_kb() -> None:
     for role, meta in ROLES.items():
         for s in meta["core"]:
             assert s in SKILL_DB, f"Skill inti '{s}' pada '{role}' tidak terdaftar"
-
-
-def normalize_skill(text: str) -> str | None:
-    """Normalisasi satu penulisan skill ke nama baku lewat hash table ALIAS_MAP, O(1). None jika tidak dikenal."""
-    return ALIAS_MAP.get(text.strip().lower())
-
-
-def normalize_skills(texts) -> set[str]:
-    """Normalisasi banyak penulisan sekaligus; hasil berupa SET (tanpa duplikat, yang tidak dikenal dibuang)."""
-    return {n for t in texts if (n := normalize_skill(t))}
-
-
-if __name__ == "__main__":
-    validate_kb()
-    print(f"{len(SKILL_DB)} skill, {len(ALIAS_MAP)} alias, {len(ROLES)} posisi - OK")
